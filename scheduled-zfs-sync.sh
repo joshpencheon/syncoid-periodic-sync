@@ -99,7 +99,7 @@ wait_for_minimum_uptime() {
 }
 
 shutdown_unless_users_logged_in() {
-  LOGGED_IN_USERS=$(who | awk '{print $1}' | sort | uniq)
+  LOGGED_IN_USERS=$(gnuwho | awk '{print $1}' | sort | uniq)
 
   if [ -n "$LOGGED_IN_USERS" ]; then
     log 3 "Skipping shutdown as users are logged in: $LOGGED_IN_USERS"
