@@ -12,7 +12,8 @@ TARGET_DATASET="backup-pool/time-machine"
 BACKUP_USER="syncoid"
 
 SSH_REMOTE="$REMOTE_USER@$REMOTE_HOST"
-BACKUP_CMD=(syncoid --debug --sendoptions=raw --no-privilege-elevation --no-sync-snap --no-rollback --use-hold "$SSH_REMOTE:$SOURCE_DATASET" "$TARGET_DATASET")
+PV_OPTIONS="-f -p -t -e -r -b -i 30" # force progress logging every 30s
+BACKUP_CMD=(syncoid --debug --sendoptions=raw --no-privilege-elevation --no-sync-snap --no-rollback --pv-options="$PV_OPTIONS" --use-hold "$SSH_REMOTE:$SOURCE_DATASET" "$TARGET_DATASET")
 
 WAKE_TIMES=("02:00" "20:00")
 MIN_UPTIME=300  # 5 minutes in seconds
@@ -44,20 +45,12 @@ get_next_wake_epoch() {
 
 run_zfs_backup() {
   log 6 "Starting ZFS backup."
-  BACKUP_LOG=$(mktemp /tmp/scheduled-zfs-sync-backup.XXXXXX)
 
-  if sudo -u "$BACKUP_USER" "${BACKUP_CMD[@]}" > "$BACKUP_LOG" 2>&1; then
-    backup_status=0
-  else
-    backup_status=$?
-  fi
-
-  while IFS= read -r line; do
-    log 6 "Backup output: $line"
-  done < "$BACKUP_LOG"
-  rm "$BACKUP_LOG"
-
-  if [ "$backup_status" -eq 0 ]; then
+  if sudo -u "$BACKUP_USER" "${BACKUP_CMD[@]}" 2>&1 \
+    | tr '\r' '\n' \
+    | while IFS= read -r line; do
+        log 6 "Backup output: $line"
+      done; then
     log 6 "Backup completed successfully."
   else
     log 3 "ERROR: Backup failed!"
