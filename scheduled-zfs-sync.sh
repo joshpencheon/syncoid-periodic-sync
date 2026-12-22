@@ -15,7 +15,7 @@ SSH_REMOTE="$REMOTE_USER@$REMOTE_HOST"
 PV_OPTIONS="-f -p -t -e -r -b -i 30" # force progress logging every 30s
 BACKUP_CMD=(syncoid --debug --sendoptions=raw --no-privilege-elevation --no-sync-snap --no-rollback --pv-options="$PV_OPTIONS" --use-hold "$SSH_REMOTE:$SOURCE_DATASET" "$TARGET_DATASET")
 
-WAKE_TIMES=("02:00" "20:00")
+WAKE_TIMES=("02:00" "18:00")
 MIN_UPTIME=300  # 5 minutes in seconds
 USER_WAIT_SLEEP=300  # Wait time between user checks in seconds
 
